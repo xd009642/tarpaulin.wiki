@@ -19,3 +19,5 @@ We can split tarpaulin into a few function areas as a result
 4. Tracing the process - ptrace in Linux, other tools for other operating systems
 5. Coverage reports - codecov.io, coveralls.io, Cobertura.xml, HTML, other useful formats 
 6. General usability/code quality
+
+As well as these areas involving the implementation of Tarpaulin, work also has to be done in testing and documentation to ensure correctness and make Tarpaulin easy to use.
