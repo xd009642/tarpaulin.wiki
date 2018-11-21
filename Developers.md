@@ -1,3 +1,16 @@
+## Contents
+
+1. <a href="#overview">Overview</a>
+1. <a href="#building">Building other projects </a>
+1. <a href="#instrumenting">Instrumenting code</a>
+1. <a href="#tracing">Process tracing </a>
+1. <a href="#reporting">Overview</a>
+
+
+<a name="overview"/>
+
+## Overview
+
 This section aims to layout some of the structure of Tarpaulin and provide a technical reference for the technologies underpinning it.
 
 When Tarpaulin runs, the basic sequence of events is as follows (assuming the user is collecting coverage):
@@ -21,3 +34,26 @@ We can split tarpaulin into a few function areas as a result
 6. General usability/code quality
 
 As well as these areas involving the implementation of Tarpaulin, work also has to be done in testing and documentation to ensure correctness and make Tarpaulin easy to use.
+
+<a name="building"/>
+## Building Other Projects 
+
+TODO
+
+<a name="instrumenting"/>
+
+## Instrumenting Code
+
+TODO
+
+<a name="tracing"/>
+
+## Process Tracing 
+
+TODO
+
+<a name="reporting"/>
+
+## Generating Reports 
+
+TODO
