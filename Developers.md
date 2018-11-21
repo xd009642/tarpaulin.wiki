@@ -39,6 +39,7 @@ We can split tarpaulin into a few function areas as a result
 As well as these areas involving the implementation of Tarpaulin, work also has to be done in testing and documentation to ensure correctness and make Tarpaulin easy to use.
 
 <a name="building"/>
+
 ## Building Other Projects 
 
 Tarpaulin uses Cargo as a library to manage the build systems of other projects and allow uses to configure what packages or features are included when they run coverage.
