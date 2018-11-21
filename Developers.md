@@ -1,5 +1,3 @@
-# Developers 
-
 ## Contents
 
 1. <a href="#overview">Overview</a>
