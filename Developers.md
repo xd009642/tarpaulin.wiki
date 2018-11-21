@@ -1,10 +1,13 @@
+# Developers 
+
 ## Contents
 
 1. <a href="#overview">Overview</a>
-1. <a href="#building">Building other projects </a>
+1. <a href="#building">Building other projects </a> 
+1. <a href="#source_analysis">Source Analysis</a>
 1. <a href="#instrumenting">Instrumenting code</a>
 1. <a href="#tracing">Process tracing </a>
-1. <a href="#reporting">Overview</a>
+1. <a href="#reporting">Generating Reports</a>
 
 
 <a name="overview"/>
@@ -38,13 +41,38 @@ As well as these areas involving the implementation of Tarpaulin, work also has 
 <a name="building"/>
 ## Building Other Projects 
 
-TODO
+Tarpaulin uses Cargo as a library to manage the build systems of other projects and allow uses to configure what packages or features are included when they run coverage.
+
+<a name="source_analysis"/>
+
+## Source Analysis
+
+Most coverage tools are designed to work with C which lacks a lot of abstractions that higher level languages have. This can cause language constructs which aren't actually executable code to be mistakenly included as misses and result in other code being omitted from results. Also multiple addresses may map to the same expression, and with some code where the expression is split over multiple lines you don't want that expression appearing more than once in the statistics. Below are some examples which Tarpaulin filters out, for more comprehensive examples look to the tests in the source_analysis module.
+
+### Code That Shouldn't be Included
+
+Derive macros, the generated code is mapped to the derive statement partially although the executable lines exist outside the project source causing it to be flagged as a missed line.
+
+```Rust
+#[derive(Debug}]
+struct SomeStruct;
+```
+
+### Code That Should be Included
+
+Unused meta-programming code doesn't generate any assembly so isn't included in the debug tables. This means unused traits and templated functions need to be included in the statistics via source analysis. Also, unused inline functions don't generate assembly or debug information.
+
+```Rust
+fn foo<T>(t: T) {
+    // Some code
+}
+```
 
 <a name="instrumenting"/>
 
 ## Instrumenting Code
 
-TODO
+To in
 
 <a name="tracing"/>
 
