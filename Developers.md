@@ -104,7 +104,31 @@ Process tracing is done via the Ptrace API on Linux, unfortunately the API is of
 
 Once the test binary has been built and the instrumentation points identified we need to launch and trace the test. Tarpaulin at this point forks and the child sends a ptrace `TRACE_ME` request and launches the test with `execve`. `execve` is used because it means the test keeps the same PID as the child process used to launch it and the child is stopped with a `SIGTRAP` after `execve` is successful. 
 
-With the `SIGTRAP` captured the parent is now tracing the program, and can take the addresses and add a breakpoint to all the instrumentation points. When the test hits one of these points it issues a `SIGTRAP`, Tarpaulin responds and then continues the test running.
+With the `SIGTRAP` captured the parent is now tracing the program, and can take the addresses and add a breakpoint to all the instrumentation points. When the test hits one of these points it issues a `SIGTRAP`, Tarpaulin responds and then continues the test running. It is here we reach Tarpaulin's update loop in it's most basic form:
+
+```
+
+                +------------------+
+                |                  |
+          +-----+ Wait for signal  <--------+
+          |     |                  |        |
+          |     +------------------+        |
+          |                                 |
++---------v----------+            +---------+--------+
+|                    |            |                  |
+|  Signalled by PID  |            |  Continue PID    |
+|                    |            |                  |
++---------+----------+            +---------^--------+
+          |                                 |
+          |   +----------------------+      |
+          |   |                      |      |
+          +--->  Log coverage stats  +------+
+              |                      |
+              +----------------------+
+
+```
+
+**Important note:** when the parent is signalled by a PID, it can read data from the PID that signalled it as much as it likes and then continue or step the PID. It cannot interact with another PID until the one it got has been continued. Otherwise a segfault may happen or the child process can crash or behave weirdly.
 
 Relevant files:
 * src/breakpoint.rs
