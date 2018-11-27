@@ -1,6 +1,7 @@
 ## Contents
 
 1. <a href="#overview">Overview</a>
+1. <a href="#cross-platform">Barriers to Cross-Platform Support</a> 
 1. <a href="#building">Building other projects </a> 
 1. <a href="#source_analysis">Source Analysis</a>
 1. <a href="#instrumenting">Instrumenting code</a>
@@ -12,7 +13,7 @@
 
 ## Overview
 
-This section aims to layout some of the structure of Tarpaulin and provide a technical reference for the technologies underpinning it.
+This section aims to layout some of the structure of Tarpaulin and provide a technical reference for the technologies underpinning it. In each specific section check the end for a list of files the section covers.
 
 When Tarpaulin runs, the basic sequence of events is as follows (assuming the user is collecting coverage):
 
@@ -35,6 +36,18 @@ We can split tarpaulin into a few function areas as a result
 6. General usability/code quality
 
 As well as these areas involving the implementation of Tarpaulin, work also has to be done in testing and documentation to ensure correctness and make Tarpaulin easy to use.
+
+<a name="cross-platform"/> 
+
+## Barriers to Cross-Platform Support
+
+With only Linux support currently available there's obviously demand for support for other operating systems. The easiest to add support for is probably BSDs but thought should be given to Windows. To add support for another OS the following issues would have to be addressed.
+
+1. Loading the test binaries and getting the debug information
+1. Launching and tracing the test binaries (ptrace and the windows equivalent)
+1. Disabling any OS level security features like ASLR that could prevent tracing
+
+Tarpaulin also currently only supports x64 systems to AMD and Intel 64 bit processors. This is due to needing processor specific opcodes to add breakpoints and processor registers - the program counter. However, this in theory wouldn't be a large amount of work. But ptrace support can vary wildly between different operating systems and architectures.
 
 <a name="building"/>
 
@@ -67,17 +80,32 @@ fn foo<T>(t: T) {
 }
 ```
 
+Relevant files:
+* src/source_analysis.rs
+
 <a name="instrumenting"/>
 
 ## Instrumenting Code
 
-To in
+Tarpaulin currently only works on Linux where the tests are ELF files and debug information is kept in the DWARF (Debugging With Attributed Record Formats) format. Parsing the DWARF tables is done via [Gimli](https://github.com/gimli-rs/gimli) with [Object](https://github.com/gimli-rs/object) used to load the ELF file.
+
+> Object is cross-platform with Linux, Mac and Windows support. Gimli would have to be replaced with an alternative for Windows, however it should work on Apple operating systems. 
+
+Relevant files:
+* src/test_loader.rs
 
 <a name="tracing"/>
 
 ## Process Tracing 
 
 TODO
+
+Relevant files:
+* src/breakpoint.rs
+* src/ptrace_control.rs
+* src/statemachine.rs
+* src/traces.rs
+* src/personality.rs
 
 <a name="reporting"/>
 
