@@ -107,7 +107,6 @@ Once the test binary has been built and the instrumentation points identified we
 With the `SIGTRAP` captured the parent is now tracing the program, and can take the addresses and add a breakpoint to all the instrumentation points. When the test hits one of these points it issues a `SIGTRAP`, Tarpaulin responds and then continues the test running. It is here we reach Tarpaulin's update loop in it's most basic form:
 
 ```
-
                 +------------------+
                 |                  |
           +-----+ Wait for signal  <--------+
@@ -125,10 +124,18 @@ With the `SIGTRAP` captured the parent is now tracing the program, and can take 
           +--->  Log coverage stats  +------+
               |                      |
               +----------------------+
-
 ```
 
-**Important note:** when the parent is signalled by a PID, it can read data from the PID that signalled it as much as it likes and then continue or step the PID. It cannot interact with another PID until the one it got has been continued. Otherwise a segfault may happen or the child process can crash or behave weirdly.
+**Important note:** when the parent is signalled by a PID, it can read data from the PID that signalled it as much as it likes and then continue or step the PID. It cannot interact with another PID until the one it got has been continued. Otherwise a segfault may happen or the child process can crash or behave weirdly. Also, when one of the threads issues a stopped signal all the threads in that process are stopped. Similarly, when the thread is continued with ptrace all the threads are continued.
+
+This complicates multi-threading, as we add and remove instrumentation points and continue and step we modify the code being ran. We do this by adding and removing the software interrupts so the original code can run. So we have our parent running and modifying the opcodes and our test binary is running any number of threads which are executing the opcodes. If two threads hit the same instruction at the same time, we'll handle whichever signal is raised first by removing the breakpoint and stepping forward one point in the code. At which point both threads will step.
+
+* When a PID signals you ptrace must continue that PID before interacting with another
+* When one thread stop they all stop
+* When a thread is continued they all continue
+* The test binary is mutable global data our parent is reading and writing and tests are reading
+
+Struggles with keeping this above view consistent resulted in the `--no-count` option being made default and complicate implementing accurate condition coverage.
 
 Relevant files:
 * src/breakpoint.rs
