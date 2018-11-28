@@ -182,6 +182,39 @@ Initially, while the test is starting up it's in the `START` state waiting for t
 
 Assuming nothing goes wrong in the run, once the test is initialised the basic update loop shown before is executed and is represented by the `WAIT` and `STOP` states. A timeout can also occur during `WAIT` if the test freezes for whatever reason i.e. infinite loops with `--no-count`. Once the test has finished executing the `END` state is entered, any resources freed and Tarpaulin will go to the next test to run or report the results.
 
+Below is the state machine happy path assuming no errors and also no time waiting for signals to pop up.
+
+```
+             +
+             |
+             |
+        +----v------+
+        |   START   |
+        +----+------+
+             |
+             |
+        +----v------+
+        |   INIT    |
+        +----+------+
+             |
+             |
+       +-----v------+
++------>    WAIT    |
+|      +-----+------+
+|            |
+|            |
+|            |
+|      +-----v------+
++------+    STOP    |
+       +-----+------+
+             |
+             |
+      +------v------+
+      |     END     |
+      +-------------+
+
+```
+
 There are 4 states which lead directly to the test being stopped detailed below:
 
 * `END` - always called this is the final cleanup 
