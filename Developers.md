@@ -104,7 +104,9 @@ Process tracing is done via the Ptrace API on Linux, unfortunately the API is of
 
 Once the test binary has been built and the instrumentation points identified we need to launch and trace the test. Tarpaulin at this point forks and the child sends a ptrace `TRACE_ME` request and launches the test with `execve`. `execve` is used because it means the test keeps the same PID as the child process used to launch it and the child is stopped with a `SIGTRAP` after `execve` is successful. 
 
-With the `SIGTRAP` captured the parent is now tracing the program, and can take the addresses and add a breakpoint to all the instrumentation points. When the test hits one of these points it issues a `SIGTRAP`, Tarpaulin responds and then continues the test running. It is here we reach Tarpaulin's update loop in it's most basic form:
+At this point we now initialise the test by placing all the breakpoints. The breakpoint system relies on the `INT3` instruction or software interrupt in x64. This instruction is written to each line and the previous instruction byte stored. These writes are aligned so may account for some false negatives in coverage results. When a breakpoint is hit a `SIGTRAP` is issued which `waitpid` will pick up. We then write the original byte back and send a ptrace step command. This will trigger another `SIGTRAP` again (although maybe not straight away as step continues the other threads as well). When this wait comes in we can re-add the breakpoint if that's desired and then continue execution.
+
+With the `SIGTRAP` captured and the breakpoints placed the parent is now tracing the program. When the test hits one of these points it issues a `SIGTRAP`, Tarpaulin responds and then continues the test running. It is here we reach Tarpaulin's update loop in it's most basic form:
 
 ```
                 +------------------+
