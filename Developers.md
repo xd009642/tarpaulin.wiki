@@ -139,6 +139,58 @@ This complicates multi-threading, as we add and remove instrumentation points an
 
 Struggles with keeping this above view consistent resulted in the `--no-count` option being made default and complicate implementing accurate condition coverage.
 
+### Tarpaulin's Update Loop
+
+**This section will likely vary for every operating system. However, as currently only Linux is supported it's documented here to help people trying to figure out how Tarpaulin works.**
+
+While a test is being ran the state of the test is represented with a state machine (in `src/statemachine.rs`). This has a core state machine which has been designed to be platform agnostic and a handle to OS specific data and handlers which implements the `StateData` trait. As the `StateData` trait determines most of the state transitions it doesn't make sense to view the state machine without including the OS specific actions so the diagram below is what's done for Linux. Some explanation to this as well as parts of the state machine which are platform agnostic will be detailed below. Labels have been left off the transition edges for brevity.
+
+```
+                       +
+                       |  +---------+
+                       |  |         |
+                 +-----v--v--+      |
+     +-----------+   START   +------+
+     |           +----+------+
+     |                |
+     |                |
+     |           +----v------+
+     |           |   INIT    +---------------------------+
+     |           +----+------+                           |
++----v------+         |     +-----------+                |
+|  TIMEOUT  <-----+   |                 |                |
++----+------+     |   |          +------v------+    +----v----+
+     |            |   |  +------->UNRECOVERABLE|    |  ABORT  |
+     |            |   |  |       +---^--+------+    +----+----+
+     |          +-+---v--+---+       |  |                |
+     |   +------>    WAIT    <---+   |  |                |
+     |   |      +-----+--+---+   |   |  |                |
+     |   |            |  |       |   |  |                |
+     |   |            |  +-------+   |  |                |
+     |   |            |              |  |                |
+     |   |      +-----v------+       |  |                |
+     |   +-------|   STOP    +-------+  |                |
+     |          +-----+------+          |                |
+     |                |                 |                |
+     |                |                 |                |
+     |         +------v------+          |                |
+     +--------->     END     <----------+----------------+
+               +-------------+
+```
+
+Initially, while the test is starting up it's in the `START` state waiting for the test to become available to initialise the breakpoints in `INIT`. For calls to `waitpid` the `WNOHANG` flag is used to prevent Tarpaulin freezing and having to be manually killed and a time is maintained to check for timeouts. If a timeout occurs the test exits.
+
+Assuming nothing goes wrong in the run, once the test is initialised the basic update loop shown before is executed and is represented by the `WAIT` and `STOP` states. A timeout can also occur during `WAIT` if the test freezes for whatever reason i.e. infinite loops with `--no-count`. Once the test has finished executing the `END` state is entered, any resources freed and Tarpaulin will go to the next test to run or report the results.
+
+There are 4 states which lead directly to the test being stopped detailed below:
+
+* `END` - always called this is the final cleanup 
+* `TIMEOUT` - a timeout occurred meaning a test ended up hanging or the timeout arg to Tarpaulin is too short
+* `UNRECOVERABLE` - something went wrong during execution of this test specifically
+* `ABORT` - something fundamentally wrong occurred which means Tarpaulin won't work for any other tests it has to run
+
+Currently, the only example of `ABORT` being used is if the test binaries aren't position independent executables. This means code addresses are randomised or some other security feature is in place preventing Tarpaulin from placing breakpoints and will effect all the test binaries.
+
 Relevant files:
 * src/breakpoint.rs
 * src/ptrace_control.rs
