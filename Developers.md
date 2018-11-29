@@ -130,12 +130,15 @@ With the `SIGTRAP` captured and the breakpoints placed the parent is now tracing
 
 **Important note:** when the parent is signalled by a PID, it can read data from the PID that signalled it as much as it likes and then continue or step the PID. It cannot interact with another PID until the one it got has been continued. Otherwise a segfault may happen or the child process can crash or behave weirdly. Also, when one of the threads issues a stopped signal all the threads in that process are stopped. Similarly, when the thread is continued with ptrace all the threads are continued.
 
-This complicates multi-threading, as we add and remove instrumentation points and continue and step we modify the code being ran. We do this by adding and removing the software interrupts so the original code can run. So we have our parent running and modifying the opcodes and our test binary is running any number of threads which are executing the opcodes. If two threads hit the same instruction at the same time, we'll handle whichever signal is raised first by removing the breakpoint and stepping forward one point in the code. At which point both threads will step.
+This complicates multi-threading, as we add and remove instrumentation points and continue and step we modify the code being ran. We do this by adding and removing the software interrupts so the original code can run. So we have our parent running and modifying the opcodes and our test binary is running any number of threads which are executing the opcodes. If two threads hit the same instruction at the same time, we'll handle whichever signal is raised first by removing the breakpoint and stepping forward one point in the code. At which point both threads will step. 
+
+Also, when you issue a step, the next signal may not be for the PID you stepped it may be another one that was pending when you received the signal you're processing.
 
 * When a PID signals you ptrace must continue that PID before interacting with another
 * When one thread stops they all stop
 * When a thread is continued they all continue
 * The test binary is mutable global data our parent is reading and writing and tests are reading
+* Just because you issue a single step doesn't mean that thread will be the next one handled
 
 Struggles with keeping this above view consistent resulted in the `--no-count` option being made default and complicate implementing accurate condition coverage.
 
@@ -169,7 +172,7 @@ While a test is being ran the state of the test is represented with a state mach
      |   |            |  +-------+   |  |                |
      |   |            |              |  |                |
      |   |      +-----v------+       |  |                |
-     |   +-------|   STOP    +-------+  |                |
+     |   +------|    STOP    +-------+  |                |
      |          +-----+------+          |                |
      |                |                 |                |
      |                |                 |                |
