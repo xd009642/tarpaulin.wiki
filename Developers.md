@@ -133,7 +133,7 @@ With the `SIGTRAP` captured and the breakpoints placed the parent is now tracing
 This complicates multi-threading, as we add and remove instrumentation points and continue and step we modify the code being ran. We do this by adding and removing the software interrupts so the original code can run. So we have our parent running and modifying the opcodes and our test binary is running any number of threads which are executing the opcodes. If two threads hit the same instruction at the same time, we'll handle whichever signal is raised first by removing the breakpoint and stepping forward one point in the code. At which point both threads will step.
 
 * When a PID signals you ptrace must continue that PID before interacting with another
-* When one thread stop they all stop
+* When one thread stops they all stop
 * When a thread is continued they all continue
 * The test binary is mutable global data our parent is reading and writing and tests are reading
 
