@@ -29,7 +29,7 @@ When Tarpaulin runs, the basic sequence of events is as follows (assuming the us
 
 We can split tarpaulin into a few function areas as a result
 1. Interactions with the Rust build system (compiler, linker, Cargo)
-2. Source code analysis: what lines are uncoverable (`#[derive(..)]`, what lines will be missed (unused templates)
+2. Source code analysis: what lines are uncoverable `#[derive(..)]`, what lines will be missed (unused templates)
 3. Finding lines to instrument - understanding what's in the DWARF tables or x86_64 assembly
 4. Tracing the process - ptrace in Linux, other tools for other operating systems
 5. Coverage reports - codecov.io, coveralls.io, Cobertura.xml, HTML, other useful formats 
@@ -66,7 +66,7 @@ Most coverage tools are designed to work with C which lacks a lot of abstraction
 Derive macros, the generated code is mapped to the derive statement partially although the executable lines exist outside the project source causing it to be flagged as a missed line.
 
 ```Rust
-#[derive(Debug}]
+#[derive(Debug)]
 struct SomeStruct;
 ```
 
