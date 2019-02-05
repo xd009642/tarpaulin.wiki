@@ -158,26 +158,24 @@ While a test is running the state of the test is represented by a state machine 
      |                |
      |                |
      |           +----v------+
-     |           |   INIT    +---------------------------+
-     |           +----+------+                           |
-+----v------+         |     +-----------+                |
-|  TIMEOUT  <-----+   |                 |                |
-+----+------+     |   |          +------v------+    +----v----+
-     |            |   |  +------->UNRECOVERABLE|    |  ABORT  |
-     |            |   |  |       +---^--+------+    +----+----+
-     |          +-+---v--+---+       |  |                |
-     |   +------>    WAIT    <---+   |  |                |
-     |   |      +-----+--+---+   |   |  |                |
-     |   |            |  |       |   |  |                |
-     |   |            |  +-------+   |  |                |
-     |   |            |              |  |                |
-     |   |      +-----v------+       |  |                |
-     |   +------|    STOP    +-------+  |                |
-     |          +-----+------+          |                |
-     |                |                 |                |
-     |                |                 |                |
-     |         +------v------+          |                |
-     +--------->     END     <----------+----------------+
+     |           |   INIT    +----------------+
+     |           +----+------+                |
+     |                |                       |
+     |                |    +-----------+      |
+     |                |    |           |      | 
+     |          +-+---v----+-+         |      |
+     |   +------>    WAIT    <---+     |      |
+     |   |      +-----+--+---+   |     |      |
+     |   |            |  |       |     |      |
+     |   |            |  +-------+     |      |
+     |   |            |                |      |
+     |   |      +-----v------+         |      |
+     |   +------|    STOP    +         |      |
+     |          +-----+------+         |      |
+     |                |                |      |
+     |                |                |      |
+     |         +------v------+         |      |
+     +--------->     END     <---------+------+
                +-------------+
 ```
 
@@ -218,12 +216,12 @@ Below is the state machine happy path assuming no errors and also no time waitin
 
 ```
 
-There are 4 states which lead directly to the test being stopped detailed below:
+There are 4 conditions which lead directly to the test being stopped detailed below:
 
 * `END` - always called this is the final cleanup 
 * `TIMEOUT` - a timeout occurred meaning a test ended up hanging or the timeout arg to Tarpaulin is too short
 * `UNRECOVERABLE` - something went wrong during execution of this test specifically
-* `ABORT` - something fundamentally wrong occurred which means Tarpaulin won't work for any other tests it has to run
+* `ABORT` - something fundamentally wrong occurred which means Tarpaulin won't work for any other tests it has to run.
 
 Currently, the only example of `ABORT` being used is if the test binaries aren't Position Independent Executables. This means code addresses are randomised or some other security feature is in place preventing Tarpaulin from placing breakpoints and will affect all the test binaries.
 
