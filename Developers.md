@@ -236,4 +236,6 @@ Relevant files:
 
 ## Generating Reports 
 
-TODO
+### Cobertura
+
+Cobertura is an XML based format. Documentation for it's format is scarce online and it features a lot of redundant information so I host a DTD I found for it on a public gist found [here](https://gist.github.com/xd009642/b0415305365b7d5f7be4bd6bce3299e3)
