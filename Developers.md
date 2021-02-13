@@ -184,7 +184,7 @@ Relevant files:
 Process tracing is done via the Ptrace API on Linux, unfortunately, the API is
 often not well documented and rather esoteric so can be a constant source of
 frustration. Because of this more than just the man page is often needed. The
-ptrace readme for strace ([link](https://github.com/strace/strace/blob/master/README-linux-ptrace))
+ptrace readme for strace ([link](https://github.com/strace/strace/blob/master/doc/README-linux-ptrace))
 is a good starting point as well as anything you can glean from the GDB source.
 
 > Ptrace support also differs wildly between Linux and the BSDs with each having
