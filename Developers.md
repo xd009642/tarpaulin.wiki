@@ -241,14 +241,14 @@ weirdly. Also, when one of the threads issues a stopped signal all the threads
 in that process are stopped. Similarly, when the thread is continued with
 ptrace all the threads are continued.
 
-This complicates multi-threading, as we add and remove instrumentation points
-and continue and step we modify the code being run. We do this by adding and
-removing the software interrupts so the original code can run. So we have our
-parent running and modifying the opcodes and our test binary is running any
-number of threads which are executing the opcodes. If two threads hit the same
-instruction at the same time, we'll handle whichever signal is raised first by
-removing the breakpoint and stepping forward one point in the code. At which
-point both threads will step. 
+This complicates multi-threading (more on that later), as we add and remove 
+instrumentation points then continue/step we modify the code being run. We do
+this by adding and removing the software interrupts so the original code can
+run. So we have our parent running and modifying the opcodes and our test binary
+is running any number of threads which are executing the opcodes. If two threads
+hit the same instruction at the same time, we'll handle whichever signal is
+raised first by removing the breakpoint and stepping forward one point in the
+code. At which point both threads will step. 
 
 Also, when you issue a step, the next signal may not be for the PID you stepped
 it may be another one that was pending when you received the signal you're
@@ -263,6 +263,21 @@ processing.
 Struggles with keeping this above view consistent resulted in the `--no-count`
 option being made default and complicate implementing accurate condition
 coverage.
+
+### Waiting with Multithreaded Code
+
+So as multiple threads can hit a breakpoint at the same time the point at which
+`waitpid` returns an event, there may be more events in the queue. Any that
+have hit a breakpoint need it disabled and to be stepped back to the start of
+the instruction otherwise you'll get a SIGILL as the ptrace continue/step
+commands will continue that thread with the program counter in an invalid
+position.
+
+To handle this Tarpaulin will call `waitpid` until there are no more wait
+events and then going over this list of pending stops picking an action for
+each process/thread id. This design change fixed the majority of bugs in
+code with a lot of threading and removed the need to set `--test-threads=1`
+when running test executables.
 
 ### Tarpaulin's Update Loop (Simple)
 
