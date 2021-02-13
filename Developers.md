@@ -410,6 +410,13 @@ Relevant files:
 
 ## Generating Reports 
 
+There are numerous report formats supported by Tarpaulin, apart from the stdout
+and html report outputs all of these are existing formats either requested by
+users or implemented for interop with other services. After running all the
+Tarpaulin configurations, all the `TraceMap`s are merged and the resulting
+coverage for the application is passed with the `Config` and the selected
+reports are generated.
+
 ### Cobertura
 
 Cobertura is an XML based format. Documentation for it's format is scarce online
