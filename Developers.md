@@ -7,6 +7,7 @@
 1. <a href="#instrumenting">Instrumenting code</a>
 1. <a href="#tracing">Process Tracing </a>
 1. <a href="#reporting">Generating Reports</a>
+1. <a href="#debugging">Debugging</a>
 
 
 <a name="overview"/>
@@ -417,8 +418,45 @@ Tarpaulin configurations, all the `TraceMap`s are merged and the resulting
 coverage for the application is passed with the `Config` and the selected
 reports are generated.
 
+The Tarpaulin output is also always written to a file in the target directory.
+This allows for the stdout reports to report changes in coverage (and in future
+the HTML reports). This is mainly for local usage and not CI where a user can
+use a free service like coveralls.io or codecov.io
+
 ### Cobertura
 
 Cobertura is an XML based format. Documentation for it's format is scarce online
 and it features a lot of redundant information so I host a DTD I found for it on
 a public gist found [here](https://gist.github.com/xd009642/b0415305365b7d5f7be4bd6bce3299e3)
+
+<a name="debugging"/>
+
+## Debugging
+
+Due to it's use of ptrace you can't attach a debugger like GDB to Tarpaulin
+which complicates fault finding. To tackle this there is a general reliance on
+logging. There are two main forms of debug logging:
+
+* stdout logging to the terminal
+* the event logger
+
+For large projects the stdout logging quickly becomes unusable and so the event
+log output becomes invaluable. With this the `EventLog` struct exists globally
+and events are pushed into it as they happen. Then at the end of the run they
+are serialized to json. Previously, this was then rendered to a static SVG
+giving each PID/TID it's own vertical lane and edges connected them so you
+could visualise all interactions along a timeline.
+
+This ended up being too much to render for large projects crashing browser
+based SVG renderers and making ones like Inkscape sluggish. As a result I've
+implemented my own renderer using Qt which can be found
+[here](https://github.com/xd009642/tarpaulin-viewer). It's not really intended
+for general use so the interface may undergo sudden changes and it's not
+documented but it should be _relatively_ intuitive to load traces and navigate
+via mouse or keyboard.
+
+Other times when changing some behaviour it would be helpful to figure out if
+this truly fixes an issue or causes other issues. For this I've started work on
+[tater](https://github.com/xd009642/tater) which is a crater style tool for
+Tarpaulin. I'm hoping this will get more use and prove helpful when dropping
+big releases.
