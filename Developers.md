@@ -20,7 +20,7 @@ section check the end for a list of files the section covers.
 When Tarpaulin runs, the basic sequence of events is as follows (assuming the
 user is collecting coverage):
 
-1. Parse options and look for any project specific tarpaulin configuartion
+1. Parse options and look for any project specific Tarpaulin configuartion
 2. Build the tests for the project to cover with any user-supplied options
 3. Take the list of test binaries and for each one:
     - Run source analysis on the project identifying lines that can't be covered or will be absent from debug info but can be covered
@@ -31,7 +31,7 @@ user is collecting coverage):
 4. Merge all the coverage statistics to get unified stats for the project 
 5. Generate any reports and save or send them
 
-We can split tarpaulin into a few function areas as a result
+We can split Tarpaulin into a few function areas as a result
 
 1. Handling configuration
 2. Interactions with the Rust build system (compiler, linker, Cargo)
@@ -99,6 +99,25 @@ Tarpaulin calls to Cargo as an external process to build the users tests and as
 such a lot of the arguments available are exposing cargo functionality. But in
 addition we also add some extra linker flags to ensure more accurate results
 and use the json output of cargo to find things like doctests.
+
+### Doctest Coverage
+
+Rust allows for examples in doc comments to be ran as part of doctests to
+ensure your documentation works. Currently, there is an unstable feature to
+persist these generated doc test binaries and this is used for doctest coverage.
+
+The doctest binary name is a combination of the file name with path separators
+and dots replaced with `_`. Then at the end of the name there are two fields, 
+the line number and an index both delimited by underscores. This is probably
+because by replacing the path separators and dots with `_` two different files
+with doctests on the same line can otherwise end up with identical names.
+
+However, this poses a mild problem. If a doctest is marked as `should_panic`
+then the binary _should_ panic and return a non-zero exit code. So tarpaulin
+works out if a binary should panic and marks it as passing if the return code
+is non-zero and failing if it's zero. Otherwise it maintains the same behaviour
+as other tests and propagates up the return code. No users (yet) have reported
+incorrect failures/passes with this but it's something to be aware of.
 
 <a name="source_analysis"/>
 
@@ -348,7 +367,7 @@ There are 4 conditions which lead directly to the test being stopped detailed be
 Previously, the only example of `ABORT` being used is if the test binaries
 aren't Position Independent Executables. This means code addresses have a random
 offset and this used to prevent Tarpaulin from placing breakpoints and will
-affected all the test binaries. Now however, tarpaulin finds the offset by
+affected all the test binaries. Now however, Tarpaulin finds the offset by
 using `procfs` to read it from `/proc/$PID`.
 
 Relevant files:
@@ -361,7 +380,31 @@ Relevant files:
 
 ### Tarpaulin's Update Loop (Harder)
 
-Cover tracing into exec'ed processes 
+So the previous section is a minor simplication of how Tarpaulin handles
+running a test binary. Tarpaulin (currently not released), can now follow exec
+events and trace launched binaries. This is useful for things like CLI tests
+where a test may launch one of the binary outputs of the project with different
+args and check the output.
+
+This adds an extra layer of complexity to handling the exec events but can be
+summed up as so.
+
+* A ptrace exec event occurs where the event data provides the new PID
+* Using procfs find the path to the binary
+* Call back into the test\_loader module to get the `TraceMap` for the binary
+* Store the process PID mapping to the `TraceMap`
+
+So when we get the address we've stopped at we need to know which binary the
+address is in. Because of this we now maintain a map from pid/tids to the
+parent process and use them to look up the `TraceMap` so the correct statistics
+are being updated.
+
+Currently following executables is an opt-in feature with the `--follow-exec`
+flag as I've not seen enough projects to be happy that it will work for
+everyone.
+
+Relevant files:
+* src/statemachine/linux.rs
 
 <a name="reporting"/>
 
