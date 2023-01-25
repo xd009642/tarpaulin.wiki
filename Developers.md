@@ -16,7 +16,9 @@
 
 This section aims to lay out some of the structure of Tarpaulin and provides a
 technical reference for the technologies underpinning it. In each specific
-section check the end for a list of files the section covers.
+section check the end for a list of files the section covers. Not it is out of
+date and largely just describes the state of ptrace coverage. Llvm coverage
+instrumentation is now supported as a coverage backend!
 
 When Tarpaulin runs, the basic sequence of events is as follows (assuming the
 user is collecting coverage):
@@ -48,7 +50,7 @@ easy to use.
 
 <a name="cross-platform"/> 
 
-## Barriers to Cross-Platform Support
+## Barriers to Cross-Platform Support (with ptrace)
 
 With only Linux support currently available, there's obviously a demand for
 support for other operating systems. Using ptrace the lowest effort OS to
@@ -72,21 +74,9 @@ the world of Intel/AMD there's been no demand for 32 bit support.
 restrict reverse engineering efforts. Instead Apple offers a debug port API
 which works with signed binaries. I don't own any Apple devices and didn't make
 much headway even signing my binary when I borrowed one for a month to try and
-progress Mac support.
+progress Mac support. 
 
-### llvm-cov and probe-rs
-
-Given that llvm-cov support is now available in nightly Rust unstable support 
-could be added and options for other coverage instrumentation forms. To do this
-and avoid potential issues with reports being overwritten the current best
-approach seems to be to implement deserialization of the llvm profraw or
-profdata formats. Working directly with the profraw would be the easiest for
-users as it doesn't require the addition of the llvm-tools-preview component in
-Rustup.
-
-llvm-cov support would also negate a lot of the work in the statemachine to
-trace processes and provide a faster and likely more accurate experience. But
-for some users unwilling to work on nightly the stable ptrace API will persist.
+### probe-rs
 
 Additionally, there's an opportunity to use probe-rs to collect coverage for
 tests deployed to embedded devices. Both of these are long term goals and have
