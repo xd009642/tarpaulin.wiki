@@ -16,7 +16,7 @@
 
 This section aims to lay out some of the structure of Tarpaulin and provides a
 technical reference for the technologies underpinning it. In each specific
-section check the end for a list of files the section covers. Not it is out of
+section check the end for a list of files the section covers. Note it is out of
 date and largely just describes the state of ptrace coverage. Llvm coverage
 instrumentation is now supported as a coverage backend!
 
